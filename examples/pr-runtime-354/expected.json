@@ -1,0 +1,34 @@
+[
+  {
+    "task_id": "urfave__cli-2237",
+    "content_hash": "sha256:23264f90502124a70974d5cbbafe735627820dc078f504c80fcaf42c300408b7",
+    "checksums": {
+      "environment/Dockerfile": "sha256:d317315bc7123f3c69961e1ad7cbe3f3cd0bd4e1057d17ba3f54d354431094d9",
+      "tests/f2p.json": "sha256:1d193bad704952c8da586cfdfcedef3cc135d6d3898d2cc72b2372e4e150ac81",
+      "tests/p2p.json": "sha256:296bf2fabcb9039e6bb47427aea608cef42bc62a79de7d32393dc4f181cd42fe",
+      "tests/test.sh": "sha256:77c08e723fd5c919c9f9093675120b205f919905276d5c5b0b0178c8f53f3d90",
+      "tests/verifier.py": "sha256:8728bab8b1092bcedf9a8fe61c46d2f3348ee4f4958912713b2d35f248daa291",
+      "solution/patch.diff": "sha256:73e9eef363767cb3cbc196e498948fcc3ce4e0ef74315c25bcba54b99aa9ce90"
+    },
+    "differs_from_manifest": [
+      "environment/Dockerfile",
+      "tests/verifier.py"
+    ]
+  },
+  {
+    "task_id": "urfave__cli-2256",
+    "content_hash": "sha256:efbfb83bc214da6aa9ef7167e0811c66110cac7db83b33d0f34fe1888d7202ba",
+    "checksums": {
+      "environment/Dockerfile": "sha256:e35804e3ead73795353e267ef0a96e986690cba99d839ba6567f558e62d4ca63",
+      "tests/f2p.json": "sha256:2817818f02ebea285a59d28d68750ac08372929bdc7479b380880831bacb7031",
+      "tests/p2p.json": "sha256:7e64c90bf38d71deac6ce09d98ed055fdc9e13165a953a186ab9fe1e6d9dfd4a",
+      "tests/test.sh": "sha256:50b381e88c7f7e2789ba14c046b14f30ee176f43e4160d39c6a8ce67de279d60",
+      "tests/verifier.py": "sha256:8728bab8b1092bcedf9a8fe61c46d2f3348ee4f4958912713b2d35f248daa291",
+      "solution/patch.diff": "sha256:747658f68909b6c87d7ee245857f38e59624633581c06d3fcd8a920546d511b7"
+    },
+    "differs_from_manifest": [
+      "environment/Dockerfile",
+      "tests/verifier.py"
+    ]
+  }
+]

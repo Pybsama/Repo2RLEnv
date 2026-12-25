@@ -1,21 +1,27 @@
-# Replay the two urfave/cli cases from [Repo2RLEnv #354](https://github.com/huggingface/Repo2RLEnv/issues/354)
+# Stage and check the two urfave/cli tasks from [Repo2RLEnv #354](https://github.com/huggingface/Repo2RLEnv/issues/354)
 
-These are proposed edits for the next [pr_runtime dataset](https://huggingface.co/datasets/FineEnvs/repo2rlenv-pr-runtime/tree/abade24929575ad10549108f51c681c96b32a667/tasks) refresh. Use the text after each task number as the title and the following paragraph as its description. Keep the existing base commit and task footer. Update `[task].description` in each `task.toml` to match the new title. In particular, 2237 still advertises a coverage target there.
+The drafts for [2237](2237.md) and [2256](2256.md) specify the two argument errors and Fish callback behavior. Each draft supplies both the instruction title and the task description.
 
-## 2237 · Return errors for invalid positional argument bounds
+## Prepare a local pair
 
-When a positional argument has `Max == 0`, `ArgumentsBase.Parse` must return an error containing `args <name> has max 0, not parsing argument`. Otherwise, for a bounded maximum (`Max != -1`) with `Min > Max`, it must return an error containing `args <name> has min[<min>] > max[<max>], not parsing argument`. Substitute the argument name and configured values. Propagate the error to the caller of `Command.Run`. Keep `Max == -1` unbounded.
-
-## 2256 · Generate Fish completions for ShellComplete callbacks
-
-Generate a Fish completion rule for each command with a `ShellComplete` callback. Use the root rule when no subcommand has been selected. Match subcommands by name or alias at every depth, including aliases of parents. Invoke the executable with the canonical command names in order, followed by `--generate-shell-completion`, and redirect stderr to `/dev/null`. For example, selecting `greet c ss` should invoke `greet config sub-config --generate-shell-completion 2>/dev/null` when `c` and `ss` are aliases for `config` and `sub-config`.
-
-## Run the controls
-
-Use a local checkout of the two trusted task bundles at the linked revision. Build from their original Dockerfiles or use images from the refresh tagged `cli-replay:2237` and `cli-replay:2256`. Run from this directory with Bash and Docker.
+Start with [dataset revision abade249](https://huggingface.co/datasets/FineEnvs/repo2rlenv-pr-runtime/tree/abade24929575ad10549108f51c681c96b32a667). You need `manifest.json` and the two complete task directories, `tasks/urfave__cli-2237` and `tasks/urfave__cli-2256`. Run from this directory with Python 3.12 or later. Pick a new destination outside the checkout.
 
 ```bash
-tasks=/path/to/repo2rlenv-pr-runtime/tasks
+python3 prepare.py /path/to/repo2rlenv-pr-runtime /tmp/cli-candidates
+diff -u expected.json /tmp/cli-candidates/checksums.json
+```
+
+[prepare.py](prepare.py) writes two candidate bundles under `tasks/` in the destination. Only `instruction.md` and `task.toml` change. It retains the base-commit footer and computes `metadata.repo2env.content_hash` from the exact instruction bytes, one NUL byte and the reference patch bytes, following the [single-step emitter](https://github.com/huggingface/Repo2RLEnv/blob/1e6a6d14dc8d224fc5446a68c3e2cbf3356bb890/src/repo2rlenv/emitter/harbor.py#L101-L111).
+
+The separate [checksum report](expected.json) includes each new content hash and the six artifact hashes. In both published bundles the Dockerfile and verifier hashes differ from the [manifest](https://huggingface.co/datasets/FineEnvs/repo2rlenv-pr-runtime/blob/abade24929575ad10549108f51c681c96b32a667/manifest.json) before any edits. The script checks each Dockerfile against its task's `inline_recipe_sha256` and the shared verifier against its digest at `abade249`. The other four hashes must match the manifest. The source manifest and registry stay in the original checkout. The retained `pr_runtime.validation_status` describes the original test split. Record fresh validation results when the replacement bundles have been graded.
+
+## Run the controls on the replacements
+
+Once the replacement bundles are ready, point `tasks` at their parent directory. Build the new images from those bundles on a trusted Docker host with Bash.
+
+
+```bash
+tasks=/path/to/replacement/tasks
 for n in 2237 2256
 do
     docker build -t "cli-replay:$n" "$tasks/urfave__cli-$n/environment"
@@ -36,4 +42,4 @@ Each row in [replay.sh](replay.sh) specifies a task, control and expected reward
 | 2256 | Omit all aliases, just a parent alias set, or just a nested child alias set | 0 each |
 | 2256 | Match aliases but invoke the callback using aliases | 0 |
 
-I ran all 17 controls on Linux arm64 with Go 1.23.12 after rebuilding both published Dockerfiles. All 989 existing tests for 2237 and 1,000 for 2256 stayed green. The grader checks the code and never reads the instruction text. A solver trial would be needed to evaluate the new wording.
+The earlier run of all 17 controls used the original published Dockerfiles on Linux arm64 with Go 1.23.12. All 989 existing tests for 2237 and 1,000 for 2256 stayed green. The grader checks the code and never reads the instruction text. A solver trial would be needed to evaluate the new wording.
